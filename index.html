@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ClimaVue — Real-time weather forecasts, air quality, interactive wind maps, and 7-day outlooks powered by Open-Meteo and Windy.">
+    <title>ClimaVue — Real-Time Climate Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation" id="bgAnimation">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <p class="loading-text">Fetching weather data...</p>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" id="appHeader">
+            <div class="header-left">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="18" stroke="url(#logoGrad)" stroke-width="2.5" fill="none"/>
+                        <path d="M12 22c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="20" cy="16" r="5" fill="url(#logoGrad)" opacity="0.8"/>
+                        <line x1="20" y1="8" x2="20" y2="5" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="28" y1="16" x2="31" y2="16" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="12" y1="16" x2="9" y2="16" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="26" y1="10" x2="28" y2="8" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="14" y1="10" x2="12" y2="8" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#60a5fa"/>
+                                <stop offset="100%" stop-color="#a78bfa"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <h1 class="logo-text">ClimaVue</h1>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="search-container" id="searchContainer">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search any city..." autocomplete="off">
+                    <div class="search-results" id="searchResults"></div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" id="btnLocation" title="Use my location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="btnUnitToggle" title="Toggle °C / °F">
+                    <span class="unit-label">°C</span>
+                </button>
+                <button class="btn-icon btn-theme" id="btnThemeToggle" title="Theme: Auto">
+                    <svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        <path d="M16 12a4 4 0 0 1-4 4" stroke-dasharray="3,3"/>
+                    </svg>
+                    <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <span class="theme-label">Auto</span>
+                </button>
+                <button class="btn-icon" id="btnRefresh" title="Refresh data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M21 21v-5h-5"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Row: Current Weather + Details -->
+            <section class="top-row">
+                <!-- Current Weather Hero -->
+                <div class="card card-hero" id="cardCurrentWeather">
+                    <div class="card-glow"></div>
+                    <div class="hero-content">
+                        <div class="hero-left">
+                            <div class="location-info">
+                                <h2 class="city-name" id="cityName">--</h2>
+                                <p class="country-name" id="countryName">--</p>
+                                <p class="current-date" id="currentDate">--</p>
+                            </div>
+                            <div class="temp-display">
+                                <span class="temp-value" id="tempValue">--</span>
+                                <span class="temp-unit" id="tempUnit">°C</span>
+                            </div>
+                            <div class="weather-desc">
+                                <p class="desc-text" id="weatherDesc">--</p>
+                                <p class="feels-like" id="feelsLike">Feels like --°</p>
+                            </div>
+                        </div>
+                        <div class="hero-right">
+                            <div class="weather-icon-large" id="weatherIconLarge">
+                                <!-- Dynamic weather icon -->
+                            </div>
+                            <div class="temp-range">
+                                <span class="temp-high" id="tempHigh">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="m18 15-6-6-6 6"/></svg>
+                                    --°
+                                </span>
+                                <span class="temp-low" id="tempLow">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="m6 9 6 6 6-6"/></svg>
+                                    --°
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Details Grid -->
+                <div class="card card-details" id="cardDetails">
+                    <h3 class="card-title">Weather Details</h3>
+                    <div class="details-grid">
+                        <div class="detail-item" id="detailWind">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7A2.5 2.5 0 0 1 17 13H3"/><path d="M9.6 4.6A2 2 0 0 1 11 8H3"/><path d="M12.6 19.4A2 2 0 1 0 14 16H3"/></svg>
+                            </div>
+                            <div class="detail-info">
+                                <span class="detail-label">Wind Speed</span>
+                                <span class="detail-value" id="windSpeed">-- km/h</span>
+                            </div>
+                        </div>
+                        <div class="detail-item" id="detailHumidity">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                            </div>
+                            <div class="detail-info">
+                                <span class="detail-label">Humidity</span>
+                                <span class="detail-value" id="humidity">--%</span>
+                            </div>
+                        </div>
+                        <div class="detail-item" id="detailPressure">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                            </div>
+                            <div class="detail-info">
+                                <span class="detail-label">Pressure</span>
+                                <span class="detail-value" id="pressure">-- hPa</span>
+                            </div>
+                        </div>
+                        <div class="detail-item" id="detailVisibility">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </div>
+                            <div class="detail-info">
+                                <span class="detail-label">Visibility</span>
+                                <span class="detail-value" id="visibility">-- km</span>
+                            </div>
+                        </div>
+                        <div class="detail-item" id="detailUV">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                            </div>
+                            <div class="detail-info">
+                                <span class="detail-label">UV Index</span>
+                                <span class="detail-value" id="uvIndex">--</span>
+                            </div>
+                        </div>
+                        <div class="detail-item" id="detailDewpoint">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12 6 12 2c0 4-2.5 6-4.5 7.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg>
+                            </div>
+                            <div class="detail-info">
+                                <span class="detail-label">Dew Point</span>
+                                <span class="detail-value" id="dewpoint">--°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sun Times + Air Quality -->
+            <section class="mid-row">
+                <!-- Sun Times -->
+                <div class="card card-sun" id="cardSun">
+                    <h3 class="card-title">Sun & Moon</h3>
+                    <div class="sun-arc-container">
+                        <svg class="sun-arc-svg" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.2"/>
+                                    <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.8"/>
+                                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0.2"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 30 140 Q 150 -20 270 140" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2" stroke-dasharray="6,4"/>
+                            <path d="M 30 140 Q 150 -20 270 140" fill="none" stroke="url(#arcGrad)" stroke-width="3" id="sunArcPath" stroke-dasharray="0,1000"/>
+                            <circle cx="30" cy="140" r="6" fill="#f59e0b" id="sunDot" opacity="0.8"/>
+                        </svg>
+                    </div>
+                    <div class="sun-times">
+                        <div class="sun-time">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" width="20" height="20">
+                                <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.49 8.49 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.49-8.49 2.83-2.83"/>
+                                <circle cx="12" cy="12" r="4"/>
+                            </svg>
+                            <span class="sun-label">Sunrise</span>
+                            <span class="sun-value" id="sunrise">--:--</span>
+                        </div>
+                        <div class="sun-time">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="20" height="20">
+                                <path d="M12 10V2M4.93 10.93l-2.83-2.83M2 18h4m12 0h4m-2.1-9.93 2.83-2.83M12 10a4 4 0 0 0-4 4H16a4 4 0 0 0-4-4z"/>
+                                <path d="M2 22h20"/>
+                            </svg>
+                            <span class="sun-label">Sunset</span>
+                            <span class="sun-value" id="sunset">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Air Quality -->
+                <div class="card card-aqi" id="cardAQI">
+                    <h3 class="card-title">Air Quality</h3>
+                    <div class="aqi-display">
+                        <div class="aqi-gauge">
+                            <svg viewBox="0 0 200 120" class="aqi-gauge-svg">
+                                <defs>
+                                    <linearGradient id="aqiGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#22c55e"/>
+                                        <stop offset="25%" stop-color="#eab308"/>
+                                        <stop offset="50%" stop-color="#f97316"/>
+                                        <stop offset="75%" stop-color="#ef4444"/>
+                                        <stop offset="100%" stop-color="#7c3aed"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#aqiGrad)" stroke-width="12" stroke-linecap="round" id="aqiArc" stroke-dasharray="0,252"/>
+                                <circle cx="20" cy="100" r="8" fill="#60a5fa" id="aqiDot"/>
+                            </svg>
+                            <div class="aqi-value-display">
+                                <span class="aqi-number" id="aqiNumber">--</span>
+                                <span class="aqi-label" id="aqiLabel">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="aqi-pollutants">
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM2.5</span>
+                            <div class="pollutant-bar"><div class="pollutant-fill" id="pm25Bar"></div></div>
+                            <span class="pollutant-value" id="pm25Value">--</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM10</span>
+                            <div class="pollutant-bar"><div class="pollutant-fill" id="pm10Bar"></div></div>
+                            <span class="pollutant-value" id="pm10Value">--</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">O₃</span>
+                            <div class="pollutant-bar"><div class="pollutant-fill" id="o3Bar"></div></div>
+                            <span class="pollutant-value" id="o3Value">--</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">NO₂</span>
+                            <div class="pollutant-bar"><div class="pollutant-fill" id="no2Bar"></div></div>
+                            <span class="pollutant-value" id="no2Value">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Precipitation Chart -->
+                <div class="card card-precip" id="cardPrecip">
+                    <h3 class="card-title">Precipitation (24h)</h3>
+                    <div class="precip-chart" id="precipChart">
+                        <!-- Dynamic bars -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hourly Forecast -->
+            <section class="hourly-section">
+                <div class="card card-hourly" id="cardHourly">
+                    <h3 class="card-title">Hourly Forecast</h3>
+                    <div class="hourly-scroll" id="hourlyScroll">
+                        <!-- Dynamic hourly items -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7-Day Forecast -->
+            <section class="daily-section">
+                <div class="card card-daily" id="cardDaily">
+                    <h3 class="card-title">7-Day Forecast</h3>
+                    <div class="daily-list" id="dailyList">
+                        <!-- Dynamic daily items -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Windy Map -->
+            <section class="map-section">
+                <div class="card card-map" id="cardMap">
+                    <div class="map-header">
+                        <h3 class="card-title">Live Weather Map</h3>
+                        <div class="map-controls">
+                            <button class="map-layer-btn active" data-layer="wind" id="layerWind">Wind</button>
+                            <button class="map-layer-btn" data-layer="rain" id="layerRain">Rain</button>
+                            <button class="map-layer-btn" data-layer="temp" id="layerTemp">Temp</button>
+                            <button class="map-layer-btn" data-layer="clouds" id="layerClouds">Clouds</button>
+                            <button class="map-layer-btn" data-layer="pressure" id="layerPressure">Pressure</button>
+                        </div>
+                    </div>
+                    <div class="map-container" id="mapContainer">
+                        <iframe id="windyMap" class="windy-iframe" frameborder="0"
+                            src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=20&lon=77"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Powered by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> & <a href="https://windy.com" target="_blank" rel="noopener">Windy</a></p>
+            <p class="last-updated">Last updated: <span id="lastUpdated">--</span></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
